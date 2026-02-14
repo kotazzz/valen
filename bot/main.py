@@ -96,8 +96,14 @@ def main():
         bot.stats_service = stats_service
         
         # Load cogs
-        from bot.cogs import settings, stats, valentines, help
-
+        from bot.cogs import help, settings, stats, valentines
+        
+        try:
+            help.setup(bot, bot.owner_id)
+            logger.info("✓ Help cog loaded")
+        except Exception as e:
+            logger.error(f"Failed to load help cog: {e}")
+        
         try:
             settings.setup(bot, config, user_repo, color_service, bot.owner_id)
             logger.info("✓ Settings cog loaded")
@@ -105,17 +111,11 @@ def main():
             logger.error(f"Failed to load settings cog: {e}")
         
         try:
-            help.setup(bot)
-            logger.info("✓ Help cog loaded")
-        except Exception as e:
-            logger.error(f"Failed to load help cog: {e}")
-
-        try:
             valentines.setup(bot, valentine_service)
             logger.info("✓ Valentines cog loaded")
         except Exception as e:
             logger.error(f"Failed to load valentines cog: {e}")
-
+        
         try:
             stats.setup(bot, stats_service)
             logger.info("✓ Stats cog loaded")
