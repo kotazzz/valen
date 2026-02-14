@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  valentine-bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: valentine-bot
+    restart: always
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+    networks:
+      - valentine-network
+
+networks:
+  valentine-network:
+    driver: bridge

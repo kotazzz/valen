@@ -1,0 +1,12 @@
+[project]
+name = "valen"
+version = "0.1.0"
+description = "Discord Anonymous Valentines Bot"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "aiosqlite>=0.20.0",
+    "disnake>=2.11.0",
+    "python-dotenv>=1.0.0",
+    "pyyaml>=6.0.3",
+]

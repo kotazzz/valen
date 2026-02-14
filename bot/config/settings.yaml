@@ -1,0 +1,9 @@
+# Default configuration for Anonymous Valentines Bot
+# This file will be automatically created in data/settings.yaml on first run
+
+enabled: true
+target_channel_id: null  # Set to Discord channel ID
+default_color: 0x00FF00  # Default green color (hex format)
+max_limit: 25  # Maximum valentines per user
+admins: []  # List of admin user IDs
+bypass_users: []  # List of users who bypass limits
