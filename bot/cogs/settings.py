@@ -450,22 +450,6 @@ class SettingsCog(commands.Cog):
                     embed=None,
                     view=None
                 )
-    
-    @commands.Cog.listener("on_slash_command_error")
-    async def on_command_error(
-        self,
-        inter: disnake.ApplicationCommandInteraction,
-        error: commands.CommandError
-    ):
-        """Handle command errors."""
-        if isinstance(error, commands.CommandInvokeError):
-            original = error.original
-            
-            if isinstance(original, PermissionDeniedError):
-                if not inter.response.is_done():
-                    await inter.response.send_message(original.message, ephemeral=True)
-                else:
-                    await inter.edit_original_response(content=original.message)
 
 
 def setup(

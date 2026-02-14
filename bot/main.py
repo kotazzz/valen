@@ -9,6 +9,7 @@ from dotenv import load_dotenv
 
 from bot.config.config import ConfigService
 from bot.core.database import init_database
+from bot.core.exceptions import ValentinesBotException
 from bot.core.logger import logger, setup_logger
 from bot.repositories.user_repo import UserLimitRepository
 from bot.repositories.valentine_repo import ValentineRepository
@@ -41,7 +42,7 @@ def main():
     bot = commands.Bot(
         command_prefix="!",
         intents=intents,
-        test_guilds=None  # Set to specific guild IDs for faster slash command sync during development
+        test_guilds=[821811559093108758]  # Set to specific guild IDs for faster slash command sync during development
     )
     
     # Store owner ID (will be set in on_ready)
@@ -125,28 +126,42 @@ def main():
         error: commands.CommandError
     ):
         """Global error handler for slash commands."""
-        # Log the error with full traceback
-        logger.error(
-            f"Command error in {inter.data.name}: {error}\n"
-            f"User: {inter.author} (ID: {inter.author.id})\n"
-            f"Guild: {inter.guild.name if inter.guild else 'DM'} (ID: {inter.guild_id})",
-            exc_info=True
-        )
+        # Extract original exception if it's a CommandInvokeError
+        original_error = error
+        if isinstance(error, commands.CommandInvokeError):
+            original_error = error.original
         
-        # Send generic error message if not already handled
-        if not inter.response.is_done():
-            await inter.response.send_message(
-                "❌ Произошла ошибка при выполнении команды.",
-                ephemeral=True
+        # Check if it's one of our custom exceptions
+        if isinstance(original_error, ValentinesBotException):
+            # Log the error (without full traceback for expected errors)
+            logger.warning(
+                f"User error in {inter.data.name}: {original_error.message}\n"
+                f"User: {inter.author} (ID: {inter.author.id})\n"
+                f"Guild: {inter.guild.name if inter.guild else 'DM'} (ID: {inter.guild_id})"
             )
+            error_message = original_error.message
         else:
-            try:
-                await inter.edit_original_response(
-                    content="❌ Произошла ошибка при выполнении команды."
+            # Log unexpected errors with full traceback
+            logger.error(
+                f"Unexpected error in {inter.data.name}: {original_error}\n"
+                f"User: {inter.author} (ID: {inter.author.id})\n"
+                f"Guild: {inter.guild.name if inter.guild else 'DM'} (ID: {inter.guild_id})",
+                exc_info=True
+            )
+            error_message = "❌ Произошла непредвиденная ошибка при выполнении команды."
+        
+        # Send error message to user
+        try:
+            if not inter.response.is_done():
+                await inter.response.send_message(
+                    error_message,
+                    ephemeral=True
                 )
-            except Exception:
-                # Ignore if we can't edit the message
-                pass
+            else:
+                await inter.edit_original_response(content=error_message)
+        except Exception as e:
+            # If we can't send the error message, just log it
+            logger.error(f"Failed to send error message to user: {e}")
     
     @bot.event
     async def on_disconnect():
