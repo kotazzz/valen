@@ -3,6 +3,7 @@
 import disnake
 from disnake.ext import commands
 
+from bot.core.logger import logger
 from bot.services.stats_service import StatsService
 
 
@@ -33,9 +34,18 @@ class StatsCog(commands.Cog):
         Args:
             inter: Discord interaction
         """
+        logger.info(f"Stats global command called by {inter.author} (ID: {inter.author.id})")
         await inter.response.defer()
         
-        stats = await self.stats_service.get_global_stats()
+        try:
+            stats = await self.stats_service.get_global_stats()
+            logger.info(f"Global stats retrieved successfully: {stats}")
+        except Exception as e:
+            logger.error(f"Failed to get global stats: {e}", exc_info=True)
+            await inter.edit_original_response(
+                content="❌ Не удалось получить статистику. Попробуйте позже."
+            )
+            return
         
         embed = disnake.Embed(
             title="📊 Глобальная статистика валентинок",

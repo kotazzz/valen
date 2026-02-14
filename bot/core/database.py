@@ -79,3 +79,4 @@ async def get_connection() -> aiosqlite.Connection:
     # Enable foreign keys
     await conn.execute("PRAGMA foreign_keys = ON")
     return conn
+    return conn

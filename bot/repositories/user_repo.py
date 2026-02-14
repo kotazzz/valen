@@ -1,6 +1,8 @@
 """Repository for user limit data access."""
 
-from bot.core.database import get_connection
+import aiosqlite
+
+from bot.core.database import DATABASE_PATH
 
 
 class UserLimitRepository:
@@ -16,7 +18,7 @@ class UserLimitRepository:
         Returns:
             Count of sent valentines (0 if user not found)
         """
-        async with await get_connection() as db:
+        async with aiosqlite.connect(DATABASE_PATH) as db:
             cursor = await db.execute(
                 "SELECT sent_count FROM user_limits WHERE user_id = ?",
                 (user_id,)
@@ -31,7 +33,7 @@ class UserLimitRepository:
         Args:
             user_id: Discord ID of user
         """
-        async with await get_connection() as db:
+        async with aiosqlite.connect(DATABASE_PATH) as db:
             await db.execute(
                 """
                 INSERT INTO user_limits (user_id, sent_count)
@@ -49,7 +51,7 @@ class UserLimitRepository:
         Args:
             user_id: Discord ID of user
         """
-        async with await get_connection() as db:
+        async with aiosqlite.connect(DATABASE_PATH) as db:
             await db.execute(
                 "UPDATE user_limits SET sent_count = 0 WHERE user_id = ?",
                 (user_id,)
@@ -63,7 +65,7 @@ class UserLimitRepository:
         Returns:
             Number of users affected
         """
-        async with await get_connection() as db:
+        async with aiosqlite.connect(DATABASE_PATH) as db:
             cursor = await db.execute("UPDATE user_limits SET sent_count = 0")
             await db.commit()
             return cursor.rowcount

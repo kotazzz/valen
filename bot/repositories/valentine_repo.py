@@ -2,7 +2,10 @@
 
 from datetime import datetime, timedelta, timezone
 
-from bot.core.database import get_connection
+import aiosqlite
+
+from bot.core.database import DATABASE_PATH
+from bot.core.logger import logger
 
 
 class ValentineRepository:
@@ -33,7 +36,7 @@ class ValentineRepository:
         """
         created_at = datetime.now(timezone.utc).isoformat()
         
-        async with await get_connection() as db:
+        async with aiosqlite.connect(DATABASE_PATH) as db:
             cursor = await db.execute(
                 """
                 INSERT INTO valentines (uuid, created_at, sender_id, receiver_id, message, file_path, color)
@@ -58,7 +61,7 @@ class ValentineRepository:
         """
         cutoff_time = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat()
         
-        async with await get_connection() as db:
+        async with aiosqlite.connect(DATABASE_PATH) as db:
             cursor = await db.execute(
                 """
                 SELECT COUNT(*) FROM valentines
@@ -80,7 +83,7 @@ class ValentineRepository:
         Returns:
             Count of sent valentines
         """
-        async with await get_connection() as db:
+        async with aiosqlite.connect(DATABASE_PATH) as db:
             if hours is None:
                 cursor = await db.execute(
                     "SELECT COUNT(*) FROM valentines WHERE sender_id = ?",
@@ -107,7 +110,7 @@ class ValentineRepository:
         Returns:
             Count of received valentines
         """
-        async with await get_connection() as db:
+        async with aiosqlite.connect(DATABASE_PATH) as db:
             if hours is None:
                 cursor = await db.execute(
                     "SELECT COUNT(*) FROM valentines WHERE receiver_id = ?",
@@ -133,15 +136,21 @@ class ValentineRepository:
         Returns:
             Count of valentines
         """
-        async with await get_connection() as db:
-            if hours is None:
-                cursor = await db.execute("SELECT COUNT(*) FROM valentines")
-            else:
-                cutoff_time = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat()
-                cursor = await db.execute(
-                    "SELECT COUNT(*) FROM valentines WHERE created_at > ?",
-                    (cutoff_time,)
-                )
-            
-            count = (await cursor.fetchone())[0]
-            return count
+        logger.debug(f"Getting global stats for hours={hours}")
+        try:
+            async with aiosqlite.connect(DATABASE_PATH) as db:
+                if hours is None:
+                    cursor = await db.execute("SELECT COUNT(*) FROM valentines")
+                else:
+                    cutoff_time = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat()
+                    cursor = await db.execute(
+                        "SELECT COUNT(*) FROM valentines WHERE created_at > ?",
+                        (cutoff_time,)
+                    )
+                
+                count = (await cursor.fetchone())[0]
+                logger.debug(f"Global stats result for hours={hours}: count={count}")
+                return count
+        except Exception as e:
+            logger.error(f"Error in get_global_stats: {e}", exc_info=True)
+            raise

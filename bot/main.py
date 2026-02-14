@@ -125,8 +125,13 @@ def main():
         error: commands.CommandError
     ):
         """Global error handler for slash commands."""
-        # Log the error
-        logger.error(f"Command error in {inter.data.name}: {error}", exc_info=True)
+        # Log the error with full traceback
+        logger.error(
+            f"Command error in {inter.data.name}: {error}\n"
+            f"User: {inter.author} (ID: {inter.author.id})\n"
+            f"Guild: {inter.guild.name if inter.guild else 'DM'} (ID: {inter.guild_id})",
+            exc_info=True
+        )
         
         # Send generic error message if not already handled
         if not inter.response.is_done():

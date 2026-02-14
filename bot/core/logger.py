@@ -25,15 +25,18 @@ def setup_logger(name: str = "valentines_bot", level: int = logging.INFO) -> log
     handler = logging.StreamHandler(sys.stdout)
     handler.setLevel(level)
     
-    # Create formatter
+    # Create detailed formatter with line numbers
     formatter = logging.Formatter(
-        fmt="%(asctime)s | %(levelname)-8s | %(name)s | %(message)s",
+        fmt="%(asctime)s | %(levelname)-8s | %(name)s:%(lineno)d | %(message)s",
         datefmt="%Y-%m-%d %H:%M:%S"
     )
     handler.setFormatter(formatter)
     
     # Add handler to logger
     logger.addHandler(handler)
+    
+    # Propagate to root logger for better traceback in exceptions
+    logger.propagate = True
     
     return logger
 
